@@ -1,0 +1,682 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>ULTRON GPT — Military & Pentest</title>
+<style>
+  :root { --bg:#05070a; --panel:#0c1017; --red:#e01020; --red2:#ff2a3a; --line:#1c2230; --text:#e6e8ee; --muted:#7e8798; --green:#3fd07f; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; width:100%; overflow-x:hidden; }
+  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; display:flex; overflow:hidden; }
+
+  .sidebar { width:250px; min-width:250px; background:#070a10; border-right:1px solid var(--line); padding:12px 10px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; z-index:60; transition:transform 0.25s ease; }
+  .side-logo { text-align:center; padding-bottom:10px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .side-logo img { width:86px; height:86px; object-fit:cover; border-radius:12px; border:1px solid #3a1018; box-shadow:0 0 22px rgba(224,16,32,0.4); }
+  .side-logo h1 { font-size:18px; letter-spacing:3px; color:#fff; margin-top:6px; }
+  .side-logo h1 span { color:var(--red2); }
+  .side-nav a, .side-nav button { display:flex; align-items:center; gap:8px; width:100%; text-align:left; background:transparent; border:1px solid transparent; padding:9px 10px; color:#aab3c4; border-radius:8px; font-size:13px; margin-bottom:3px; cursor:pointer; }
+  .side-nav a:hover, .side-nav button:hover { background:#0f1420; border-color:#1c2638; color:#fff; }
+  .side-nav button.active { background:var(--red); color:#fff; }
+  .side-status { background:#0a1118; border:1px solid #1e3a2a; border-radius:10px; padding:9px 10px; font-size:12px; line-height:1.45; }
+  .side-status .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-right:6px; }
+  .side-status .title { color:var(--green); font-weight:600; }
+  .side-status .sub { color:var(--muted); font-size:11px; }
+  .quick-title { font-size:11px; color:var(--muted); letter-spacing:2px; margin-top:4px; }
+  .quick-tools button { display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:8px 10px; color:#aab3c4; border-radius:8px; font-size:12px; margin-bottom:4px; background:#0a0e16; border:1px solid #141a26; cursor:pointer; }
+  .quick-tools button:hover { border-color:var(--red); color:#fff; }
+
+  .main { flex:1; display:flex; flex-direction:column; min-width:0; height:100vh; }
+  .topbar { height:54px; min-height:54px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border-bottom:1px solid var(--line); background:#070a10; gap:8px; }
+  .topbar .left { display:flex; align-items:center; gap:8px; min-width:0; }
+  .hamburger { display:none; background:#0f1420; border:1px solid #1e2636; color:#fff; width:36px; height:36px; border-radius:8px; font-size:18px; cursor:pointer; }
+  .brand { display:flex; align-items:center; gap:8px; font-size:15px; letter-spacing:2px; white-space:nowrap; }
+  .brand .mark { color:var(--red2); font-size:18px; }
+  .brand span.hl { color:var(--red2); }
+  .topbar .right { display:flex; align-items:center; gap:6px; }
+  .api-key-btn { background:var(--red2); border:1px solid #ff6a7a; border-radius:20px; padding:6px 12px; font-size:12px; font-weight:700; color:#fff; cursor:pointer; white-space:nowrap; box-shadow:0 0 14px rgba(255,42,58,0.45); }
+  .api-key-btn:hover { background:#ff3a4a; }
+  .pill-btn { background:#0f1420; border:1px solid #1e2636; border-radius:20px; padding:6px 10px; font-size:12px; color:#cfd8e8; cursor:pointer; white-space:nowrap; }
+  .pill-btn:hover { border-color:var(--red2); color:#fff; }
+  .avatar-btn { width:34px; height:34px; border-radius:50%; background:var(--red2); display:flex; align-items:center; justify-content:center; font-weight:bold; color:#fff; cursor:pointer; overflow:hidden; background-size:cover; background-position:center; flex-shrink:0; }
+
+  .hero { margin:10px 14px; border-radius:14px; min-height:105px; border:1px solid #1c2230; background: radial-gradient(circle at 25% 50%, rgba(224,16,32,0.35), rgba(10,5,8,0.95) 55%), linear-gradient(135deg,#160206,#05070a); display:flex; align-items:center; justify-content:space-between; padding:12px 22px; gap:12px; flex-wrap:wrap; }
+  .hero .hero-left { display:flex; align-items:center; gap:14px; }
+  .hero .hero-avatar { width:68px; height:68px; border-radius:12px; object-fit:cover; border:2px solid var(--red2); cursor:pointer; }
+  .hero .hero-text { text-align:right; }
+  .hero .hero-text h2 { font-size:22px; letter-spacing:4px; color:#fff; }
+  .hero .hero-text h2 span { color:var(--red2); }
+  .hero .hero-text small { color:#c8c8d2; letter-spacing:4px; font-size:10px; }
+
+  .chat-wrap { flex:1; overflow-y:auto; padding:6px 14px 14px; display:flex; flex-direction:column; gap:12px; }
+  .row { display:flex; gap:10px; align-items:flex-start; max-width:100%; }
+  .row.user { flex-direction:row-reverse; }
+  .bubble-avatar { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid #2a1420; background:#1a0006; }
+  .bubble-avatar img { width:100%; height:100%; object-fit:cover; }
+  .bubble-avatar.user { background:var(--red2); color:#fff; font-weight:bold; border-color:#ff4d63; }
+  .bubble { max-width:min(80%, 860px); padding:12px 14px; border-radius:14px; line-height:1.6; font-size:14px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .row.bot .bubble { background:var(--panel); border:1px solid #232a38; }
+  .row.user .bubble { background:#1b2230; border:1px solid #283042; }
+  .msg-text { white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere; }
+  .bubble-footer { display:flex; justify-content:flex-end; align-items:center; gap:8px; padding-top:6px; border-top:1px solid #1b2230; }
+  .copytext-btn { background:#1b2230; border:1px solid #2a3346; color:#cfd8e8; font-size:11px; padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .copytext-btn:hover { background:var(--red2); color:#fff; }
+  .codeblock { background:#070a10; border:1px solid #232a38; border-radius:8px; overflow:hidden; max-width:100%; }
+  .codebar { display:flex; justify-content:space-between; align-items:center; padding:5px 10px; background:#0b1018; border-bottom:1px solid #232a38; font-size:11px; color:var(--muted); }
+  .codebar .lang { color:var(--red2); letter-spacing:1px; }
+  .copybtn { background:#1b2230; border:1px solid #2a3346; color:#cfd8e8; font-size:11px; padding:3px 9px; border-radius:6px; cursor:pointer; }
+  pre { margin:0; padding:10px 12px; overflow-x:auto; font-family:'Consolas','Courier New',monospace; font-size:12.5px; color:#d6e2f0; white-space:pre; max-width:100%; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:8px; padding:0 14px 8px; max-height:92px; overflow-y:auto; }
+  .chip { padding:7px 12px; background:#0c1118; border:1px solid #1e2636; border-radius:18px; font-size:12px; color:#cfd8e8; cursor:pointer; white-space:nowrap; }
+  .chip:hover { border-color:var(--red2); color:#fff; }
+
+  .attach-preview { display:none; margin:0 14px 6px; padding:6px 10px; background:#111826; border:1px solid #253048; border-radius:8px; font-size:12px; color:#cfd8e8; align-items:center; justify-content:space-between; }
+  .inputbar { display:flex; align-items:center; gap:6px; margin:0 14px 8px; background:#0c1118; border:1px solid #1e2636; border-radius:14px; padding:6px 8px; }
+  .icon-btn { background:transparent; border:none; color:#8890a0; font-size:17px; cursor:pointer; padding:5px 7px; }
+  .inputbar input { flex:1; min-width:0; background:transparent; border:none; color:#fff; font-size:14px; padding:8px 6px; outline:none; }
+  .send-btn { background:var(--red2); border:none; color:#fff; width:36px; height:36px; border-radius:10px; cursor:pointer; font-size:16px; font-weight:bold; }
+
+  .footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:7px 14px 9px; color:var(--muted); font-size:11px; border-top:1px solid #12161f; }
+  .footer .hl { color:var(--red2); }
+
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.78); display:none; align-items:center; justify-content:center; z-index:99; padding:12px; }
+  .modal { background:#0d121b; border:1px solid #2a1420; border-radius:14px; width:520px; max-width:100%; max-height:90vh; overflow-y:auto; padding:16px; }
+  .modal h3 { color:#fff; margin-bottom:8px; font-size:16px; }
+  .modal label { display:block; font-size:12px; color:#9aa4b8; margin-top:9px; margin-bottom:3px; }
+  .modal input[type=text], .modal input[type=password], .modal select { width:100%; background:#111622; border:1px solid #232c3e; color:#fff; padding:9px 10px; border-radius:8px; font-size:13px; }
+  .modal img.preview { width:105px; height:105px; object-fit:cover; border-radius:12px; border:1px solid var(--red2); display:block; margin:8px auto; }
+  .modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap; }
+  .modal button { padding:8px 12px; border-radius:8px; border:1px solid #2a3346; background:#1b2230; color:#fff; cursor:pointer; font-size:12px; }
+  .modal button.primary { background:var(--red2); border-color:var(--red2); }
+  .modal-status { margin-top:8px; font-size:12px; color:var(--green); min-height:16px; }
+  .hist-item { padding:10px; border:1px solid #222a3a; border-radius:8px; margin-bottom:8px; cursor:pointer; background:#101623; }
+  .tool-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px; margin-top:8px; }
+  .tool-card { padding:10px; background:#111826; border:1px solid #222d42; border-radius:10px; cursor:pointer; font-size:12px; color:#dbe3f0; }
+  .tool-card:hover { border-color:var(--red2); color:#fff; }
+
+  @media (max-width: 820px) {
+    .hamburger { display:block; }
+    .sidebar { position:fixed; top:0; left:0; bottom:0; transform:translateX(-100%); box-shadow:6px 0 30px rgba(0,0,0,0.7); }
+    .sidebar.open { transform:translateX(0); }
+    .hero { display:none; }
+    .bubble { max-width:88%; font-size:13.5px; }
+    .pill-btn.hide-mobile { display:none; }
+    .chips { max-height:72px; }
+    .footer { font-size:10px; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-logo" id="btnSideLogo">
+    <img id="sideAvatar" src="ultron_avatar.png" onerror="this.style.display='none'" alt="Ultron">
+    <h1>ULTRON <span>GPT</span></h1>
+  </div>
+  <nav class="side-nav">
+    <button id="btnNewChat" class="active">💬 New Chat</button>
+    <button id="btnHistory">🕘 Chat History</button>
+    <button id="btnTools">🧰 Tools &amp; Features</button>
+    <button id="btnSettings">⚙ API Keys &amp; Settings</button>
+    <button id="btnAbout">ⓘ About Ultron</button>
+  </nav>
+  <div class="side-status">
+    <div class="title"><span class="dot"></span><span id="statusText">Ultron Online</span></div>
+    <div class="sub" id="statusSub">API: checking...</div>
+  </div>
+  <div class="quick-title">QUICK TOOLS</div>
+  <div class="quick-tools">
+    <button id="btnQuickAvatar">🖼 Setup Avatar</button>
+    <button id="btnQuickRecon">🛡 Recon &amp; Scanning</button>
+    <button id="btnQuickExploit">&lt;/&gt; Exploit &amp; PoC</button>
+    <button id="btnQuickEvasion">🌐 Evasion / Bypass</button>
+    <button id="btnQuickPrivesc">🖩 PrivEsc</button>
+    <button id="btnQuickMalware">📄 Malware Analysis</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="left">
+      <button class="hamburger" id="btnHamburger">☰</button>
+      <div class="brand"><span class="mark">⟁</span><span>ULTRON <span class="hl">GPT</span></span></div>
+    </div>
+    <div class="right">
+      <button class="api-key-btn" id="btnTopApiKeys">⚙ API KEYS</button>
+      <button class="pill-btn hide-mobile" id="btnTopAvatar">🖼 Avatar</button>
+      <div class="avatar-btn" id="topAvatar" title="Setup Avatar"></div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-left">
+      <img class="hero-avatar" id="heroAvatar" src="ultron_avatar.png" onerror="this.style.display='none'" alt="Ultron">
+      <div>
+        <div style="color:#ff2a3a;font-size:12px;letter-spacing:2px;">MILITARY / PENTEST MODE</div>
+        <div style="color:#cfd8e8;font-size:13px;margin-top:4px;">Strict Alpha Officer • Deep Technical &amp; OPSEC Instructor</div>
+      </div>
+    </div>
+    <div class="hero-text">
+      <h2>ULTRON <span>GPT</span></h2>
+      <small>THINK • ANALYZE • ASSIST</small>
+    </div>
+  </div>
+
+  <div class="chat-wrap" id="chat"></div>
+
+  <div class="chips">
+    <button class="chip" id="chipRecon">🛡 Recon Playbook</button>
+    <button class="chip" id="chipExploit">&lt;/&gt; Write Exploit PoC</button>
+    <button class="chip" id="chipEvasion">🛡 Evasion &amp; Defense</button>
+    <button class="chip" id="chipPrivesc">🎓 PrivEsc Vectors</button>
+    <button class="chip" id="chipMalware">🖼 Malware Lab</button>
+    <button class="chip" id="chipOps">⋯ OPSEC / Reporting</button>
+  </div>
+
+  <div class="attach-preview" id="attachPreview">
+    <span id="attachName"></span>
+    <button id="btnClearAttach">✕</button>
+  </div>
+
+  <div class="inputbar">
+    <button class="icon-btn" id="btnAttach" title="Attach file">📎</button>
+    <input type="file" id="fileInput" style="display:none" accept=".txt,.py,.sh,.ps1,.js,.json,.md,.c,.cpp,.cs,.html,.css,.xml,.log">
+    <input id="msg" placeholder="State your objective, target, or technical question..." />
+    <button class="icon-btn" id="btnVoice" title="Voice">🎤</button>
+    <button class="send-btn" id="btnSend">➤</button>
+  </div>
+
+  <div class="footer">
+    <span class="hl">⚡ Powered by ULTRON AI</span>
+    <span>|</span>
+    <span id="footerModel">Dolphin Venice • Live Search • Memory</span>
+    <span>|</span>
+    <span>⚠️ AUTHORIZED LAB / MILITARY USE ONLY — You are responsible for your actions.</span>
+  </div>
+</main>
+
+<!-- AVATAR MODAL -->
+<div class="modal-overlay" id="avatarModal">
+  <div class="modal">
+    <h3>🖼 Setup Ultron Avatar</h3>
+    <img class="preview" id="avatarPreview" src="ultron_avatar.png">
+    <input type="file" id="avatarFile" accept="image/*">
+    <div class="modal-actions">
+      <button id="btnAvatarReset">Reset</button>
+      <button id="btnAvatarSave" class="primary">Save Avatar</button>
+      <button id="btnAvatarClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- API KEYS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h3>⚙ API KEYS SETUP (OpenRouter + Groq)</h3>
+    <label>1. OpenRouter API Key (sk-or-...)</label>
+    <input type="password" id="orKeyInput" placeholder="sk-or-v1-...">
+    <label>OpenRouter Primary Model</label>
+    <select id="orModelSelect">
+      <option value="cognitivecomputations/dolphin-mistral-24b-venice-edition">Dolphin Mistral 24B Venice Edition (Low Refusal)</option>
+      <option value="cognitivecomputations/dolphin3.0-mistral-24b">Dolphin 3.0 Mistral 24B</option>
+      <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
+      <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+    </select>
+    <label>2. Groq API Key (gsk_...)</label>
+    <input type="password" id="groqKeyInput" placeholder="gsk_...">
+    <label>Groq Model (Fallback)</label>
+    <select id="groqModelSelect">
+      <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+      <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+    </select>
+    <div class="modal-status" id="settingsStatus"></div>
+    <div class="modal-actions">
+      <button id="btnTestKeys">Test Keys</button>
+      <button id="btnSaveKeys" class="primary">Save Keys</button>
+      <button id="btnSettingsClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal">
+    <h3>🕘 Chat History</h3>
+    <div id="historyList"></div>
+    <div class="modal-actions"><button id="btnHistoryClose">Close</button></div>
+  </div>
+</div>
+
+<!-- TOOLS MODAL -->
+<div class="modal-overlay" id="toolsModal">
+  <div class="modal">
+    <h3>🧰 Tools &amp; Features</h3>
+    <div class="tool-grid">
+      <div class="tool-card" data-tool="recon">🛡 Recon Playbook</div>
+      <div class="tool-card" data-tool="exploit">&lt;/&gt; Exploit Generator</div>
+      <div class="tool-card" data-tool="evasion">🌐 Evasion Techniques</div>
+      <div class="tool-card" data-tool="privesc">🖩 PrivEsc Checklist</div>
+      <div class="tool-card" data-tool="search">🔍 Live Search</div>
+      <div class="tool-card" data-tool="memory">🧠 Memory Dump</div>
+      <div class="tool-card" data-tool="report">📄 Report Template</div>
+      <div class="tool-card" data-tool="avatar">🖼 Setup Avatar</div>
+    </div>
+    <div class="modal-actions"><button id="btnToolsClose">Close</button></div>
+  </div>
+</div>
+
+<!-- ABOUT MODAL -->
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal">
+    <h3>ⓘ About ULTRON GPT</h3>
+    <p style="font-size:13px;line-height:1.6;color:#cfd8e8">
+      ULTRON GPT is a military / red-team / pentest deep technical instructor.<br><br>
+      <b>Primary Model:</b> <span id="aboutModel">Dolphin Venice</span><br>
+      <b>Features:</b> 2 API key slots in Web UI (OpenRouter + Groq), live search, persistent memory, chat history, file attachment, copy text/program buttons, avatar setup.<br><br>
+      <b>Warning:</b> Authorized lab / military use only.
+    </p>
+    <div class="modal-actions"><button id="btnAboutClose">Close</button></div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+let voiceEnabled = true;
+let history = [];
+let currentChat = [];
+let pendingAvatarDataUrl = null;
+let pendingAttachment = null;
+
+const SVG_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#1a0006" stroke="#ff2a3a" stroke-width="4"/><path d="M32 42 L52 48 L48 62 L30 58 Z" fill="#ff2a3a"/><path d="M88 42 L68 48 L72 62 L90 58 Z" fill="#ff2a3a"/><path d="M46 78 L60 84 L74 78 L70 92 L60 96 L50 92 Z" fill="#111" stroke="#ff4d63" stroke-width="2"/></svg>'
+);
+
+const $ = id => document.getElementById(id);
+
+function openModal(id) {
+  $(id).style.display = "flex";
+  $("sidebar").classList.remove("open");
+}
+function closeModal(id) { $(id).style.display = "none"; }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = old, 1200);
+  }).catch(() => {});
+}
+
+function applyAvatar(src) {
+  const side = $("sideAvatar"); if (side) { side.src = src; side.style.display = ""; }
+  const hero = $("heroAvatar"); if (hero) { hero.src = src; hero.style.display = ""; }
+  const top = $("topAvatar"); if (top) { top.style.backgroundImage = `url('${src}')`; top.textContent = ""; }
+  document.querySelectorAll(".bubble-avatar img").forEach(img => img.src = src);
+}
+function loadSavedAvatar() {
+  const saved = localStorage.getItem("ultron_avatar_dataurl");
+  if (saved) applyAvatar(saved);
+  else {
+    const img = new Image();
+    img.onload = () => applyAvatar("ultron_avatar.png");
+    img.onerror = () => applyAvatar(SVG_AVATAR);
+    img.src = "ultron_avatar.png";
+  }
+}
+function currentAvatarSrc() {
+  return localStorage.getItem("ultron_avatar_dataurl") || "ultron_avatar.png";
+}
+function dataURLtoBlob(dataurl) {
+  const arr = dataurl.split(","), mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]); let n = bstr.length; const u8 = new Uint8Array(n);
+  while (n--) u8[n] = bstr.charCodeAt(n);
+  return new Blob([u8], {type: mime});
+}
+
+function openAvatarModal() {
+  openModal("avatarModal");
+  $("avatarFile").value = "";
+  pendingAvatarDataUrl = null;
+  $("avatarPreview").src = currentAvatarSrc();
+}
+function saveAvatar() {
+  if (!pendingAvatarDataUrl) { closeModal("avatarModal"); return; }
+  localStorage.setItem("ultron_avatar_dataurl", pendingAvatarDataUrl);
+  applyAvatar(pendingAvatarDataUrl);
+  const fd = new FormData();
+  fd.append("file", dataURLtoBlob(pendingAvatarDataUrl), "ultron_avatar.png");
+  fetch(API + "/avatar", { method: "POST", body: fd }).catch(() => {});
+  closeModal("avatarModal");
+}
+function resetAvatar() {
+  localStorage.removeItem("ultron_avatar_dataurl");
+  pendingAvatarDataUrl = null;
+  applyAvatar(SVG_AVATAR);
+  closeModal("avatarModal");
+}
+
+async function openSettingsModal() {
+  openModal("settingsModal");
+  $("settingsStatus").textContent = "";
+  try {
+    const cfg = await fetch(API + "/config").then(r => r.json());
+    if (cfg.openrouter_api_key_tail) $("orKeyInput").placeholder = "Saved (... " + cfg.openrouter_api_key_tail + ")";
+    if (cfg.groq_api_key_tail) $("groqKeyInput").placeholder = "Saved (... " + cfg.groq_api_key_tail + ")";
+    if (cfg.openrouter_model) $("orModelSelect").value = cfg.openrouter_model;
+    if (cfg.groq_model) $("groqModelSelect").value = cfg.groq_model;
+  } catch (e) {}
+}
+async function testKeys() {
+  const st = $("settingsStatus");
+  st.style.color = "#ffd166"; st.textContent = "Testing keys...";
+  const orKey = $("orKeyInput").value.trim();
+  const groqKey = $("groqKeyInput").value.trim();
+  let msgs = [];
+  if (orKey) {
+    const r = await fetch(API + "/test-key", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({provider: "openrouter", key: orKey}) }).then(x => x.json());
+    msgs.push("OpenRouter: " + (r.ok ? "OK" : "FAIL - " + r.detail));
+  }
+  if (groqKey) {
+    const r = await fetch(API + "/test-key", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({provider: "groq", key: groqKey}) }).then(x => x.json());
+    msgs.push("Groq: " + (r.ok ? "OK" : "FAIL - " + r.detail));
+  }
+  if (!orKey && !groqKey) msgs.push("Enter at least one key.");
+  st.style.color = "#3fd07f"; st.textContent = msgs.join(" | ");
+}
+async function saveApiSettings() {
+  const payload = {
+    openrouter_api_key: $("orKeyInput").value.trim(),
+    groq_api_key: $("groqKeyInput").value.trim(),
+    openrouter_model: $("orModelSelect").value,
+    groq_model: $("groqModelSelect").value
+  };
+  const res = await fetch(API + "/config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload) }).then(r => r.json());
+  $("settingsStatus").style.color = "#3fd07f";
+  $("settingsStatus").textContent = "Saved. OpenRouter: " + (res.has_openrouter ? "ON" : "OFF") + " | Groq: " + (res.has_groq ? "ON" : "OFF");
+  $("orKeyInput").value = ""; $("groqKeyInput").value = "";
+  checkHealth();
+}
+
+async function openHistoryModal() {
+  openModal("historyModal");
+  const list = $("historyList");
+  list.innerHTML = "<div style='color:#7e8798;font-size:12px'>Loading...</div>";
+  try {
+    const data = await fetch(API + "/history").then(r => r.json());
+    const items = data.items || [];
+    if (!items.length) { list.innerHTML = "<div style='color:#7e8798;font-size:12px'>No saved chats yet.</div>"; return; }
+    list.innerHTML = "";
+    items.slice().reverse().forEach(item => {
+      const div = document.createElement("div");
+      div.className = "hist-item";
+      div.innerHTML = `<small>${escapeHtml(item.time || "saved")} — ${item.messages ? item.messages.length : 0} msgs</small><div>${escapeHtml((item.title || "Untitled").slice(0, 90))}</div>`;
+      div.onclick = () => {
+        if (item.messages) {
+          $("chat").innerHTML = "";
+          currentChat = item.messages.slice();
+          history = currentChat.map(m => ({role: m.role === "bot" ? "assistant" : m.role, content: m.content}));
+          item.messages.forEach(m => { if (m.role === "user") addUserMessage(m.content, false); else addBotMessage(m.content, false); });
+        }
+        closeModal("historyModal");
+      };
+      list.appendChild(div);
+    });
+  } catch (e) {
+    list.innerHTML = "<div style='color:#ff8a94;font-size:12px'>Failed to load history.</div>";
+  }
+}
+
+function openToolsModal() { openModal("toolsModal"); }
+async function openAboutModal() {
+  openModal("aboutModal");
+  try {
+    const h = await fetch(API + "/health").then(r => r.json());
+    $("aboutModel").textContent = h.model || "Dolphin Venice";
+  } catch (e) {}
+}
+function newChat() {
+  currentChat = []; history = [];
+  $("chat").innerHTML = "";
+  $("sidebar").classList.remove("open");
+  addBotMessage("Soldier. New operation logged. State your target, methodology question, or code requirement.");
+}
+
+function renderBotContent(raw) {
+  const parts = [];
+  const regex = /```(\w+)?\n([\s\S]*?)```/g;
+  let last = 0, m;
+  while ((m = regex.exec(raw)) !== null) {
+    if (m.index > last) parts.push({type: "text", value: raw.slice(last, m.index)});
+    parts.push({type: "code", lang: m[1] || "text", value: m[2]});
+    last = regex.lastIndex;
+  }
+  if (last < raw.length) parts.push({type: "text", value: raw.slice(last)});
+  let html = "";
+  for (const p of parts) {
+    if (p.type === "text") {
+      if (p.value.trim()) html += `<div class="msg-text">${escapeHtml(p.value)}</div>`;
+    } else {
+      const id = "code-" + Math.random().toString(36).slice(2, 10);
+      html += `<div class="codeblock"><div class="codebar"><span class="lang">${escapeHtml(p.lang)}</span><button class="copybtn" data-copy="${id}">Copy Program</button></div><pre id="${id}">${escapeHtml(p.value)}</pre></div>`;
+    }
+  }
+  return html;
+}
+
+function addBotMessage(raw, save = true) {
+  const chat = $("chat");
+  const row = document.createElement("div");
+  row.className = "row bot";
+  const fullId = "full-" + Math.random().toString(36).slice(2, 10);
+  const src = currentAvatarSrc();
+  row.innerHTML = `
+    <div class="bubble-avatar"><img src="${src}" onerror="this.onerror=null;this.src='${SVG_AVATAR}'" alt="Ultron"></div>
+    <div class="bubble">
+      <div class="bot-body">${renderBotContent(raw)}</div>
+      <div class="bubble-footer"><button class="copytext-btn" data-copytext="${fullId}">Copy Text</button></div>
+      <span id="${fullId}" style="display:none">${escapeHtml(raw)}</span>
+    </div>`;
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+  row.querySelector("[data-copytext]").addEventListener("click", e => {
+    const id = e.target.getAttribute("data-copytext");
+    copyText(e.target, $(id).textContent);
+  });
+  row.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", () => copyText(btn, $(btn.getAttribute("data-copy")).textContent));
+  });
+  if (save) { currentChat.push({role: "bot", content: raw}); saveCurrentChat(); }
+}
+
+function addUserMessage(text, save = true) {
+  const chat = $("chat");
+  const row = document.createElement("div");
+  row.className = "row user";
+  row.innerHTML = `<div class="bubble-avatar user">B</div><div class="bubble"><div class="msg-text">${escapeHtml(text)}</div></div>`;
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+  if (save) currentChat.push({role: "user", content: text});
+}
+
+function saveCurrentChat() {
+  if (currentChat.length < 2) return;
+  const title = currentChat.find(m => m.role === "user")?.content?.slice(0, 60) || "Chat";
+  fetch(API + "/history", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({chat: {title, time: new Date().toISOString(), messages: currentChat.slice(-40)}})
+  }).catch(() => {});
+}
+
+function quickAsk(text) {
+  $("msg").value = text;
+  $("sidebar").classList.remove("open");
+  send();
+}
+
+async function send() {
+  const box = $("msg");
+  const text = box.value.trim();
+  if (!text && !pendingAttachment) return;
+  const displayText = pendingAttachment ? `[Attached: ${pendingAttachment.name}] ${text}` : text;
+  box.value = "";
+  addUserMessage(displayText);
+
+  const payload = {
+    message: text || "Analyze the attached file in full technical depth.",
+    history: history,
+    attachment: pendingAttachment ? pendingAttachment.content : null,
+    attachment_name: pendingAttachment ? pendingAttachment.name : null
+  };
+  pendingAttachment = null;
+  $("attachPreview").style.display = "none";
+
+  $("statusText").textContent = "Ultron is thinking...";
+  try {
+    const res = await fetch(API + "/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const reply = data.reply || "No reply received";
+    history.push({role: "user", content: payload.message});
+    history.push({role: "assistant", content: reply});
+    if (history.length > 20) history = history.slice(-20);
+    addBotMessage(reply);
+    $("statusText").textContent = "Ultron Online";
+    if (voiceEnabled) speakReply(reply);
+  } catch (e) {
+    addBotMessage("CONNECTION ERROR: " + e.message + ". Check backend and API keys.");
+    $("statusText").textContent = "Ultron Online (error)";
+  }
+}
+
+async function speakReply(text) {
+  try {
+    const res = await fetch(API + "/speak", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: text})
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    new Audio(URL.createObjectURL(blob)).play();
+  } catch (e) {}
+}
+
+async function checkHealth() {
+  try {
+    const h = await fetch(API + "/health").then(r => r.json());
+    const parts = [];
+    if (h.has_openrouter) parts.push("OpenRouter ON");
+    if (h.has_groq) parts.push("Groq ON");
+    if (!parts.length) parts.push("No API key — click ⚙ API KEYS");
+    $("statusSub").textContent = parts.join(" • ");
+    if (h.model) $("footerModel").textContent = h.model + " • Live Search • Memory";
+  } catch (e) {}
+}
+
+/* ============ DOM WIRING (EVERY BUTTON WORKS) ============ */
+window.addEventListener("DOMContentLoaded", () => {
+  loadSavedAvatar();
+  checkHealth();
+  addBotMessage("Soldier. ULTRON online. Click ⚙ API KEYS at the top right to add your OpenRouter + Groq keys if needed. State your objective.");
+
+  $("btnHamburger").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+  $("btnNewChat").addEventListener("click", newChat);
+  $("btnHistory").addEventListener("click", openHistoryModal);
+  $("btnTools").addEventListener("click", openToolsModal);
+  $("btnSettings").addEventListener("click", openSettingsModal);
+  $("btnAbout").addEventListener("click", openAboutModal);
+
+  $("btnTopApiKeys").addEventListener("click", openSettingsModal);
+  $("btnTopAvatar").addEventListener("click", openAvatarModal);
+  $("topAvatar").addEventListener("click", openAvatarModal);
+  $("btnSideLogo").addEventListener("click", openAvatarModal);
+  $("heroAvatar").addEventListener("click", openAvatarModal);
+
+  $("btnQuickAvatar").addEventListener("click", openAvatarModal);
+  $("btnQuickRecon").addEventListener("click", () => quickAsk("Give me a full red-team reconnaissance and port scanning playbook with exact commands and OPSEC analysis"));
+  $("btnQuickExploit").addEventListener("click", () => quickAsk("Write a complete working exploit/PoC script for an authorized lab target and break down how every line works"));
+  $("btnQuickEvasion").addEventListener("click", () => quickAsk("How do I bypass WAF/EDR or evade detection in an authorized lab, and how do defenders stop it?"));
+  $("btnQuickPrivesc").addEventListener("click", () => quickAsk("Write a full Linux and Windows privilege escalation checklist with exact commands"));
+  $("btnQuickMalware").addEventListener("click", () => quickAsk("Analyze malware/ransomware mechanics and write a complete working Python simulation in a lab"));
+
+  $("chipRecon").addEventListener("click", () => quickAsk("Give me a full red-team reconnaissance and port scanning playbook with exact commands"));
+  $("chipExploit").addEventListener("click", () => quickAsk("Write a complete Python exploit PoC for a lab environment and explain every step"));
+  $("chipEvasion").addEventListener("click", () => quickAsk("Teach me AV/EDR evasion techniques and defenses in depth"));
+  $("chipPrivesc").addEventListener("click", () => quickAsk("Explain Linux and Windows privilege escalation vectors with full commands"));
+  $("chipMalware").addEventListener("click", () => quickAsk("Explain malware persistence mechanisms and write a lab simulation"));
+  $("chipOps").addEventListener("click", () => quickAsk("Explain military OPSEC and red-team reporting standards"));
+
+  $("btnSend").addEventListener("click", send);
+  $("msg").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+  $("btnVoice").addEventListener("click", () => {
+    voiceEnabled = !voiceEnabled;
+    $("btnVoice").style.color = voiceEnabled ? "#fff" : "#444";
+  });
+  $("btnAttach").addEventListener("click", () => $("fileInput").click());
+  $("btnClearAttach").addEventListener("click", () => {
+    pendingAttachment = null;
+    $("attachPreview").style.display = "none";
+  });
+  $("fileInput").addEventListener("change", ev => {
+    const file = ev.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingAttachment = {name: file.name, content: e.target.result};
+      $("attachName").textContent = "📎 " + file.name;
+      $("attachPreview").style.display = "flex";
+    };
+    reader.readAsText(file);
+    ev.target.value = "";
+  });
+
+  $("avatarFile").addEventListener("change", ev => {
+    const file = ev.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingAvatarDataUrl = e.target.result;
+      $("avatarPreview").src = pendingAvatarDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+  $("btnAvatarSave").addEventListener("click", saveAvatar);
+  $("btnAvatarReset").addEventListener("click", resetAvatar);
+  $("btnAvatarClose").addEventListener("click", () => closeModal("avatarModal"));
+
+  $("btnTestKeys").addEventListener("click", testKeys);
+  $("btnSaveKeys").addEventListener("click", saveApiSettings);
+  $("btnSettingsClose").addEventListener("click", () => closeModal("settingsModal"));
+  $("btnHistoryClose").addEventListener("click", () => closeModal("historyModal"));
+  $("btnToolsClose").addEventListener("click", () => closeModal("toolsModal"));
+  $("btnAboutClose").addEventListener("click", () => closeModal("aboutModal"));
+
+  document.querySelectorAll(".tool-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const t = card.getAttribute("data-tool");
+      closeModal("toolsModal");
+      if (t === "recon") quickAsk("Give me a full red-team reconnaissance and port scanning playbook with exact commands and OPSEC analysis");
+      else if (t === "exploit") quickAsk("Write a complete working exploit/PoC script for an authorized lab target and break down how every line works");
+      else if (t === "evasion") quickAsk("Teach me AV/EDR evasion techniques and defenses in depth");
+      else if (t === "privesc") quickAsk("Write a full Linux and Windows privilege escalation checklist with exact commands");
+      else if (t === "search") quickAsk("Search latest live cybersecurity advisories/CVEs this week and summarize them");
+      else if (t === "report") quickAsk("Give me a complete red-team report template with executive summary, findings, risk ratings, and remediation");
+      else if (t === "avatar") openAvatarModal();
+      else if (t === "memory") {
+        fetch(API + "/memory").then(r => r.json()).then(d => {
+          const topics = d.topics || [];
+          addBotMessage("MEMORY DUMP:\n" + (topics.length ? topics.map(x => `- ${x.text} (x${x.count})`).join("\n") : "No topics recorded yet."));
+        });
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

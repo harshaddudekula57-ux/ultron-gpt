@@ -1,0 +1,13 @@
+﻿PyQt6
+edge-tts
+miniaudio
+numpy
+sounddevice
+httpx
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+duckduckgo-search
+rich
+python-multipart
